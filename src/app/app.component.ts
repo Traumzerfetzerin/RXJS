@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-
+import { BehaviorSubject, interval } from 'rxjs';
+import { throttle, throttleTime } from 'rxjs/operators';
 
 
 @Component({
@@ -21,17 +21,18 @@ export class AppComponent implements OnInit {
 
 
   /**
-   * Initializes the component by subscribing to the timer observable and
-   * setting up an interval to increment the timer every second.
-   * The timer is incremented by 1000 milliseconds each time the interval
-   * is triggered.
-   * The timer is then logged to the console with the message "Time passed:
-   * {timePassed} seconds".
+   * Initializes the component.
+   * Sets up a subscription to the timer observable, which throttles
+   * the emission of values to once every 2 seconds.
+   * Also sets up an interval to increment the timer value every second.
    */
   ngOnInit(): void {
-    this.timer.subscribe((timePassed) => {
-      console.log(`Time passed: ${timePassed} seconds`);
-    });
+    this.timer
+      .pipe(throttle(val => interval(2000)))
+      // .pipe(throttleTime(2000))
+      .subscribe((timePassed) => {
+        console.log(`Time passed: ${timePassed} seconds`);
+      });
 
 
     // this.timer.next(1);
